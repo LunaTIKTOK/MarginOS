@@ -18,4 +18,4 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 The seed script provides a demo account. See the [test report](TEST_REPORT.md) for the checks run. Extraction and matching are rules-based, not an LLM. Billing is sandbox-only; the sample does not show customer savings or establish production isolation.
 
-[Previous README and operational notes](../../commits/main/README.md)
+[Previous README and operational notes](https://github.com/LunaTIKTOK/MarginOS/commits/main/README.md)
