@@ -1,5 +1,6 @@
 """Reconciliation engine tests — every rule in matching.py, with exact
 amounts. Money is Decimal; every expected value is hand-computed here."""
+import json
 from decimal import Decimal
 
 from app import matching, models
@@ -77,6 +78,21 @@ def test_duplicate_invoice(db):
     assert kinds["duplicate_invoice"].detected_amount == inv2.total_amount
     # The original is never flagged.
     assert db.query(models.Exception).filter_by(invoice_id=inv1.id).count() == 0
+
+
+def test_reconciling_duplicates_out_of_order_keeps_the_original_clean(db):
+    org, sup, _ = _setup(db)
+    invoices = [make_invoice(db, org, sup, number="INV-DUP") for _ in range(3)]
+    original = invoices[0]
+    for invoice in reversed(invoices):
+        exceptions = matching.reconcile_invoice(db, invoice)
+        duplicate = [e for e in exceptions if e.kind == "duplicate_invoice"]
+        if invoice.id == original.id:
+            assert duplicate == []
+        else:
+            assert len(duplicate) == 1
+            evidence = json.loads(duplicate[0].evidence_json)
+            assert evidence["original_invoice_id"] == str(original.id)
 
 
 def test_missing_po(db):

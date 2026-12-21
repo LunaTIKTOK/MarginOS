@@ -121,13 +121,13 @@ def reconcile_invoice(db: Session, invoice: models.Invoice,
         # Uncertain extraction: refuse to generate exceptions from it.
         return created
 
-    # 1. Duplicate invoice
+    # 1. Duplicate invoice: only an earlier recorded row can be the original.
     dup = (db.query(models.Invoice)
            .filter(models.Invoice.org_id == org_id,
                    models.Invoice.supplier_id == invoice.supplier_id,
                    models.Invoice.invoice_number == invoice.invoice_number,
                    models.Invoice.total_amount == invoice.total_amount,
-                   models.Invoice.id != invoice.id)
+                   models.Invoice.id < invoice.id)
            .order_by(models.Invoice.id).first())
     if dup:
         add(models.ExceptionKind.DUPLICATE_INVOICE.value, invoice.total_amount,
